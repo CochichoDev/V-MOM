@@ -1,0 +1,28 @@
+; L0 -> stores the number of pair numbers
+; L1 -> stores the iteration number
+; Header for the for loop (comparison)
+cycle_head:
+    ld_local 1
+    ld_const 10000
+    cmp_l
+    ; At this point the accumulator has the result of the comparison
+    br_false end_program
+cycle_body:
+    ; The value is consumed from the accumulator
+    ld_local 1
+    ld_const 1
+    and_b
+    br_true cycle_tail
+    ld_local 0
+    inc
+    st_local 0
+cycle_tail:
+    ld_local 1
+    inc
+    st_local 1
+    ld_local 1
+    ld_const 10000
+    cmp_l
+    br_true cycle_body
+end_program:
+    exit

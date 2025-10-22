@@ -1,0 +1,30 @@
+; Init counter
+ldi R0, $0
+; Init for cycle counter
+ldi R1, $0
+; Cycle upper limit
+ldw R2, $10000
+
+; Beginning of cycle
+; For later comparisons
+ldi R3, $0
+; Increments
+ldi R4, $1
+; Mask the last bit of the counter
+ldi R5, $0x1
+; Point to end of program
+ldi R6, l30
+; Point to increment part of cycle
+ldi R7, l28
+; Point to beginning of cycle
+ldi R8, l22
+; Header for the for loop (comparison)
+jmp_if_eq R6, R1, R2
+and R9, R1, R5
+jmp_if_neq R7, R9, R3
+; Increment pair number counter
+add R0, R0, R4
+; Increment the cycle counter
+add R1, R1, R4
+jmp R8
+return

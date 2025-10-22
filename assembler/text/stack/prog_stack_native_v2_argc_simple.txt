@@ -1,0 +1,20 @@
+; Header for the for loop (comparison)
+cycle_head:
+    ld_local 1
+    ld_const 10000
+    cmp_l
+    br_false end_program
+cycle_body:
+    ld_local 1
+    ld_const 1
+    and_b
+    br_true cycle_tail
+    inc_local 0
+cycle_tail:
+    inc_local 1
+    ld_local 1
+    ld_const 10000
+    cmp_l
+    br_true cycle_body
+end_program:
+    exit

@@ -1,0 +1,39 @@
+; Init program
+init:
+    ; Local 0 (final) (just load it into the accumulator)
+    ld_const 0
+    ; Local 1 (counter)
+    ld_const 0
+
+; Header for the for loop (comparison)
+cycle_head:
+    ld_local 1
+    ld_const 10000
+    cmp_l
+    ; At this point the accumulator has the result of the comparison
+    br_false end_program
+    ; The value is consumed from the accumulator
+    ld_local 1
+    ld_const 1
+    and_b
+    br_true cycle_tail
+    ld_local 0
+    ld_const 1
+    rcall increment
+    st_local 0
+cycle_tail:
+    ld_local 1
+    ld_const 1
+    rcall increment
+    st_local 1
+    br cycle_head
+end_program:
+    exit
+
+increment:
+    ; Already as only element onto the stack, increments it and pushes onto the stack
+    ld_const 1
+    add_b
+    ; Since the return value is the TOS, then the requirements are met for
+    ; the convention, just return
+    return1

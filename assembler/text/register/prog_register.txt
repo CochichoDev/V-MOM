@@ -1,0 +1,31 @@
+; In instructions where I only want 1 byte I preceed the number with 'r'
+; Init program
+init:
+; Register r0 always has 0 stored in
+    ldi_local r0, 0
+; Register to hold the result of the and operation
+    ldi_local r1, 0
+    ldi_local r2, 10000
+; Register r3 holds the pair number counter
+    ldi_local r3, 0
+; New line
+    ldi_local r4, 0
+
+; Header for the for loop (comparison)
+cycle_head:
+    br_eq exit, r4, r2 
+    andi r1, 1
+    br_neq cycle_tail, r1, r0 
+; The argument is already in the last register, so it can be easily passed. Also the return value will be in the exact same position
+    call r3, increment
+cycle_tail:
+    call r4, increment
+; This line can be removed (possible optimization difficult for compiler)
+    mov r1, r4
+    br cycle_head
+exit:
+    exit
+
+increment:
+    addi r0, 1
+    return r0

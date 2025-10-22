@@ -1,0 +1,96 @@
+import sys
+
+# Declare instruction set
+instruction_set = { 
+                    'ldi':  0x1, 'ldw': 0x2, 'add': 0x3, 'and': 0x4, 'jmp': 0x5, 'jmp_if_eq':   0x6, 'jmp_if_neq':  0x7, 'return':  0x8
+                }
+
+if __name__ == '__main__':
+    # The specified format can be either bin or array
+    output_format = sys.argv[1]
+    # The program source file
+    program_file = open(sys.argv[2], 'r')
+    # Open the output file having into consideration the format
+    if output_format == "bin":
+        output_file = open(sys.argv[3], 'wb')
+    elif output_format == "array":
+        output_file = open(sys.argv[3], 'w')
+    else:
+        raise Exception("The specified output format is not valid")
+
+    # This is a buffer used to store everything that is going to be written to the file
+    buffer = []
+    # Usefull for replacements of line numbers
+    byte_counter = 0
+    # Dictionary used to map the line to the corresponding byte
+    byteidx_line_replace = {}
+    # Array used to store the number of the beggining byte for each line
+    line_to_byte = []
+    
+
+    for line in program_file.readlines():
+        # Register the current line with the current byte_counter
+        line_to_byte.append(byte_counter)
+
+        # Check if line is a comment (starts with ;) or if it is empty
+        line_stripped = line.rstrip()
+        if len(line_stripped) == 0 or line_stripped[0] == ';':
+            continue
+        
+        print(line)
+        
+        # Remove all whitespaces, tabs and line feeds
+        line = line.replace(' ',',').rstrip()
+        content = line.split(',')
+
+        opcode = instruction_set[content[0]]
+        content.pop(0)
+
+        # Appends to the buffer the new opcode to execute
+        buffer.append(opcode.to_bytes(1, 'little'))
+        byte_counter += 1
+
+        arg_bytes = None
+        for info in content:
+            if len(info) == 0:
+                continue
+
+            try:
+                arg = int(info[1:])
+            except ValueError:
+                arg = int(info[1:], base=16)
+
+            if info[0] == 'l':
+                 byteidx_line_replace[byte_counter] = arg
+
+            # Create one separate list item for each byte (idk if it is needed to call first the to_bytes method)
+            if arg > 0xFF:
+                bytes_str = arg.to_bytes(2, 'little').hex(',', 1)
+            else:
+                bytes_str = arg.to_bytes(1, 'little').hex()
+            arg_bytes = [bytes.fromhex(byte) for byte in bytes_str.split(',')]
+            # Appends to the buffer the arguments for the opcode if they exist
+            if arg_bytes != None:
+                for byte in arg_bytes:
+                    buffer.append(byte) 
+                    byte_counter += 1
+
+    # Fix the line replacements for the correspoding byte
+    for idx_byte in byteidx_line_replace.keys():
+        # In here it's important to subtract one from the result of the byteidx_line_replace list since the line numbers start from 1
+        # instead of 0
+        buffer[idx_byte] = line_to_byte[byteidx_line_replace[idx_byte]-1].to_bytes(1, 'little')
+
+    # Treat data and flush buffer contents into output_file
+    for idx, item in enumerate(buffer):
+        if output_format == "array":
+            item = '0x' + item.hex()
+            # If it's not the last element then add a comma (usefull for array format)
+            if idx != len(buffer)-1:
+                item += ','
+        output_file.write(item)
+
+    #print(byte_counter)
+
+    program_file.close()
+    output_file.close()

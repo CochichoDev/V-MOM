@@ -1,0 +1,28 @@
+; Header for the for loop (comparison)
+; local 0: pair counter
+; local 1: iteration counter
+cycle_head:
+    ldnf_const 10000
+    ld_local 1
+    cmp_g
+    br_false end_program
+cycle_body:
+    ld_local 1
+    ld_const 1
+    and_b
+    br_true cycle_tail
+    rcall increment, 0
+    st_local 0
+cycle_tail:
+    rcall increment, 1
+    st_local 1
+    ld_local 1
+    ld_const 10000
+    cmp_l
+    br_true cycle_body
+end_program:
+    exit
+increment:
+    ld_local 0
+    inc
+    return

@@ -1,0 +1,24 @@
+; In instructions where I only want 1 byte I preceed the number with 'r'
+; Init program
+init:
+; Register r0 always has 0 stored in
+    ldi_local r0, 0
+; Register to hold the result of the and operation
+    ldi_local r1, 0
+    ldi_local r2, 10000
+; Register r3 holds the pair number counter
+    ldi_local r3, 0
+; New line
+    ldi_local r4, 0
+
+cycle_body:
+    inc r4
+    mov r1, r4
+    andi r1, 1
+    br_eq cycle_tail, r1, r0 
+    inc r3
+cycle_tail:
+    br_neq cycle_body, r4, r2 
+
+exit:
+    exit
